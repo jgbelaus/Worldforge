@@ -16,8 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Descomprimir proyecto
-        run: unzip -o worldforge-alpha-0.2.0.zip -d proyecto
+      - run: unzip -o worldforge-alpha-0.4.0.zip -d proyecto
 
       - uses: actions/setup-node@v4
         with:
