@@ -32,7 +32,7 @@ public final class MobileLauncher {
     static final String PERMISSION="com.termux.permission.RUN_COMMAND";
     static final int REQUEST=712;
     static final String PREFS="wf_mobile_launcher";
-    static final String EXPECTED="0.13.2";
+    static final String EXPECTED="0.13.3";
     private final Activity activity;
     private final Button button;
     private final Runnable open, demo;
@@ -56,7 +56,7 @@ public final class MobileLauncher {
         }).setNegativeButton("Cerrar",null).show();
     }
     private void setup(){
-        new AlertDialog.Builder(activity).setTitle("Configuración de Termux (una vez)").setMessage("Instala Termux oficial y prepara el código 0.13.2 en ~/worldforge según GUIA-IA-MOVIL.md. Conserva los modelos existentes. En ~/.termux/termux.properties habilita allow-external-apps=true; ejecuta termux-reload-settings. Concede a Worldforge el permiso Ejecutar comandos en Termux. Otorga ese permiso únicamente a aplicaciones de confianza.").setPositiveButton("Permisos",(d,w)->activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+activity.getPackageName())))).setNegativeButton("Cerrar",null).show();
+        new AlertDialog.Builder(activity).setTitle("Configuración de Termux (una vez)").setMessage("Instala Termux oficial y prepara el código 0.13.3 en ~/worldforge según GUIA-IA-MOVIL.md. Conserva los modelos existentes. En ~/.termux/termux.properties habilita allow-external-apps=true; ejecuta termux-reload-settings. Concede a Worldforge el permiso Ejecutar comandos en Termux. Otorga ese permiso únicamente a aplicaciones de confianza.").setPositiveButton("Permisos",(d,w)->activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+activity.getPackageName())))).setNegativeButton("Cerrar",null).show();
     }
     private boolean installed(){try{activity.getPackageManager().getPackageInfo("com.termux",0);return true;}catch(PackageManager.NameNotFoundException e){return false;}}
     private boolean authorized(String action){
@@ -88,7 +88,7 @@ public final class MobileLauncher {
     }
     private void attach(){
         int id=++generation;waiting=true;activeToken=null;label("IA móvil · comprobando");
-        probe(id,h->{if(valid(h)&&ready(h)){cancelWait();open.run();}else error("No hay un servidor 0.13.2 con IA disponible todavía. Si está cargando, vuelve a consultar o inicia desde el menú.");});
+        probe(id,h->{if(valid(h)&&ready(h)){cancelWait();open.run();}else error("No hay un servidor 0.13.3 con IA disponible todavía. Si está cargando, vuelve a consultar o inicia desde el menú.");});
     }
     private static boolean valid(JSONObject h){return h!=null&&h.optBoolean("ok")&&EXPECTED.equals(h.optString("version"))&&"openai-local".equals(h.optString("backend"))&&"worldforge-local".equals(h.optString("model"));}
     private static boolean ready(JSONObject h){return h.optBoolean("ollama")||h.optBoolean("busy");}
@@ -99,7 +99,7 @@ public final class MobileLauncher {
             if(valid(h)&&!mode.equals(h.optString("hostMode"))){error("Otro modo de servidor está activo. Detén antes de cambiar de modo.");return;}
             if(valid(h)&&ready(h)){cancelWait();open.run();if("lan".equals(mode))Toast.makeText(activity,"LAN: conecta el segundo móvil al hotspot y abre IP del anfitrión:8080/coop.html",Toast.LENGTH_LONG).show();return;}
             String result=result(activeToken);
-            if(result!=null){error("Termux terminó antes de iniciar el servidor. "+result+"\nConsulta ~/wf-launcher.log y ~/wf-llama.log.");return;}
+            if(result!=null&&!"WF_ALREADY_STARTING".equals(result)){error("Termux terminó antes de iniciar el servidor. "+result+"\nConsulta ~/wf-launcher.log y ~/wf-llama.log.");return;}
             long elapsed=SystemClock.elapsedRealtime()-started;
             if(elapsed>=TIMEOUT){error("No se ha confirmado el arranque. Puede seguir cargando. Usa Abrir servidor ya iniciado o Detener. Revisa ~/wf-launcher.log.");return;}
             label("IA móvil · cargando "+(elapsed/1000)+" s");
@@ -128,15 +128,15 @@ public final class MobileLauncher {
         SharedPreferences p=activity.getSharedPreferences(PREFS,Context.MODE_PRIVATE);
         p.edit().putString("token",token).remove("result").commit();
         Intent callback=new Intent(activity,ResultReceiver.class).setData(Uri.parse("worldforge-result:"+token)).putExtra("token",token);
-        PendingIntent pi=PendingIntent.getBroadcast(activity,0,callback,PendingIntent.FLAG_ONE_SHOT|(Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0));
+        PendingIntent pi=PendingIntent.getBroadcast(activity,token.hashCode(),callback,PendingIntent.FLAG_ONE_SHOT|(Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0));
         Intent i=new Intent("com.termux.RUN_COMMAND").setClassName("com.termux","com.termux.app.RunCommandService");
         i.putExtra("com.termux.RUN_COMMAND_PATH","/data/data/com.termux/files/usr/bin/bash");
         i.putExtra("com.termux.RUN_COMMAND_ARGUMENTS",new String[]{"-c","cd \"$HOME/worldforge\" || exit 1; exec bash tools/mobile-app.sh \"$1\" \"$2\"","worldforge",command,mode});
         i.putExtra("com.termux.RUN_COMMAND_WORKDIR","/data/data/com.termux/files/home");
         i.putExtra("com.termux.RUN_COMMAND_BACKGROUND",true);
         i.putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL","Worldforge IA móvil");
-        // Termux uses the literal pendingIntent key (see RUN_COMMAND wiki).
-        i.putExtra("pendingIntent",pi);
+        // RunCommandService uses its own namespaced PendingIntent extra.
+        i.putExtra("com.termux.RUN_COMMAND_PENDING_INTENT",pi);
         if(activity.startService(i)==null){pi.cancel();throw new IllegalStateException("Termux service not found");}
         return token;
     }
@@ -146,7 +146,7 @@ public final class MobileLauncher {
             SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String token=i.getStringExtra("token");
             if(token==null||!token.equals(p.getString("token","")))return;
             Bundle b=i.getBundleExtra("result");if(b==null)return;
-            String message=b.getInt("err",-1)==-1&&b.getInt("exitCode",-1)==0?"OK":b.getString("errmsg","");
+            String message=b.getInt("err",-1)==-1&&b.getInt("exitCode",-1)==0?("WF_ALREADY_STARTING".equals(b.getString("stdout","").trim())?"WF_ALREADY_STARTING":"OK"):b.getString("errmsg","");
             if(message==null||message.isEmpty())message=b.getString("stderr","Error de Termux (código "+b.getInt("exitCode",-1)+")");
             if(message==null||message.isEmpty())message="Error de Termux (código "+b.getInt("exitCode",-1)+")";
             p.edit().putString("result",message.substring(0,Math.min(400,message.length()))).apply();

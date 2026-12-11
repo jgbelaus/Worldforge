@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.13.3 — Estabilidad del lanzador, pruebas reproducibles y CI manual
+- Corrige el extra de resultado RUN_COMMAND_PENDING_INTENT y usa identificador de callback por ejecución.
+- Reconexión a una carga en curso del mismo modo, parada serializada y bloqueo común de inicio manual/APK.
+- Detiene Node si llama.cpp finaliza y comprueba dependencias antes de arrancar.
+- Estabiliza la prueba de cautiverio mediante RNG fijo exclusivamente en el proceso de prueba. No altera la aleatoriedad de producción.
+- 132 pruebas Node locales superadas en tres ejecuciones; scripts y módulos comprobados sintácticamente. Las pruebas de procesos son simuladas en Linux.
+- GitHub Actions solo manual en esta rama; sin nueva APK compilada ni validación física.
+
 ## 0.13.2 — Lanzador móvil desde APK
 - Menú nativo de inicio solo/LAN, conexión al servidor local, estado y errores de Termux.
 - Supervisor con bloqueo exclusivo, parada administrada, perfil equilibrado por defecto y protección contra doble arranque.

@@ -3,8 +3,14 @@ set -eu
 cd "$(dirname "$0")/.."
 mode=${1:-solo}
 case "$mode" in solo) host=127.0.0.1;; lan) host=0.0.0.0;; *) echo 'Uso: bash tools/mobile-start.sh [solo|lan]'; exit 1;; esac
+for cmd in node curl find seq flock; do command -v "$cmd" >/dev/null || { echo "Falta $cmd en Termux." >&2; exit 1; }; done
+umask 077
+mkdir -p "$HOME/.worldforge-launcher"
+exec 7>"$HOME/.worldforge-launcher/worker.lock"
+flock -n 7 || { echo 'Worldforge ya se está iniciando o ejecutando (manual o APK).' >&2; exit 1; }
 root=${WF_LLAMA_DIR:-$HOME/wf-llama}
 model=${WF_MODEL:-$HOME/wf-models/qwen2.5-3b-instruct-q4_k_m.gguf}
+[ -d "$root" ] || { echo "Falta el directorio de llama.cpp: $root" >&2; exit 1; }
 bin=$(find "$root" -type f -name llama-server -print -quit)
 [ -n "$bin" ] && [ -s "$model" ] || { echo 'Falta llama-server o el modelo. Consulta GUIA-IA-MOVIL.md'; exit 1; }
 chmod +x "$bin"
@@ -30,4 +36,11 @@ export HOST="$host" PORT=8080 WORLDFORGE_DATA="$HOME/worldforge-data" WORLDFORGE
 node server.mjs &
 nodepid=$!
 echo 'Abre http://127.0.0.1:8080/coop.html en el anfitrión. Ctrl+C para detener ambos servidores.'
+# If either child exits, stop the sibling and release resources.
+while kill -0 "$nodepid" 2>/dev/null && kill -0 "$llm" 2>/dev/null; do sleep 1; done
+if ! kill -0 "$llm" 2>/dev/null; then
+  echo 'llama.cpp se ha detenido; cerrando Worldforge.' >&2
+  tail -30 "$HOME/wf-llama.log" >&2 || true
+  exit 1
+fi
 wait "$nodepid"

@@ -1,6 +1,6 @@
 # Roadmap — Worldforge
 
-Alcance vigente de 0.13.2, sin nuevas mecánicas. Esta lista es acumulativa: los sistemas parciales no se consideran terminados por tener una interfaz.
+Alcance vigente de 0.13.3, sin nuevas mecánicas. Esta lista es acumulativa: los sistemas parciales no se consideran terminados por tener una interfaz.
 
 | Área | Funcional en el alcance actual | Pendiente o parcial |
 |---|---|---|
@@ -20,3 +20,5 @@ Alcance vigente de 0.13.2, sin nuevas mecánicas. Esta lista es acumulativa: los
 | Estabilidad | Regresión automatizada, guardado, backups, protección contra repeticiones y carreras | APK real, firma estable configurada, migración de partidas físicas, campañas largas, batería y temperatura reales |
 
 IA de ordenador: integración existente conservada; ampliaciones aplazadas. Dictado y narración por voz: aplazados. No se añaden objetivos fuera del alcance previamente acordado.
+
+CI manual por solicitud del propietario. Prioridad: primera prueba real del anfitrión APK/Termux, firma estable, credenciales y coherencia/rendimiento de Qwen; no ampliar alcance hasta validar.

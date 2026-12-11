@@ -1,4 +1,4 @@
-# Arranque desde APK 0.13.2 (experimental)
+# Arranque desde APK 0.13.3 (experimental)
 
 El modelo y llama.cpp permanecen instalados en Termux; la APK no contiene el modelo. El botón nativo **IA móvil** inicia el código desde `~/worldforge` y abre `http://127.0.0.1:8080/coop.html` cuando la API confirma versión, motor y disponibilidad. No depende de una página web para ejecutar comandos.
 
@@ -6,8 +6,8 @@ El modelo y llama.cpp permanecen instalados en Termux; la APK no contiene el mod
 Detén cualquier sesión manual (Ctrl+C) y guarda una copia de la campaña con el script de backup anterior. No borres `~/worldforge-data`, `~/wf-llama` ni `~/wf-models`.
 
 ```sh
-pkg install git util-linux
-# Después de integrar 0.13.2 en main:
+pkg install git util-linux nodejs curl findutils coreutils
+# Después de integrar 0.13.3 en main:
 git clone --branch main https://github.com/jgbelaus/Worldforge.git ~/worldforge
 mkdir -p ~/.termux
 touch ~/.termux/termux.properties
@@ -142,3 +142,6 @@ Abre en Chrome `http://127.0.0.1:8080/coop.html`. Si ves la interfaz anterior re
 Pruebas: (1) elegir de inmediato, (2) dejar un intervalo mientras consultas inventario y elegir primera alternativa, (3) elegir tercera alternativa después de un intervalo largo, (4) enviar acción libre mientras se prepara una rama, (5) modificar equipamiento y elegir para comprobar invalidación, (6) cambiar a Ahorro, (7) probar con dos clientes en una red privada y comprobar escenas privadas. Mide el tiempo percibido y revisa Ajustes > Precálculo narrativo. El registro `tail -f ~/wf-llama.log` permite ver si llama.cpp cancela y reutiliza contexto. No ejecutes el doctor --live simultáneamente con la partida sin desactivar antes el precálculo.
 
 Si notas calor o consumo excesivo, usa perfil Ahorro; también puedes imponer un límite para ambos teléfonos al arrancar: `WF_PREFETCH=balanced bash tools/mobile-start.sh solo` (o `lan` en una red privada). `WF_PREFETCH=off` deshabilita el precálculo para todos. Chrome no puede leer la temperatura del anfitrión de forma fiable. Para terminar, Ctrl+C en la sesión principal. Las ramas no elegidas se pierden al reiniciar, la partida y sus tiradas aceptadas no.
+
+## Revisión 0.13.3
+Se añade bloqueo compartido del worker entre arranque manual y APK. Si llama.cpp termina, se detiene el servidor Node. Volver a abrir la app en el mismo modo durante la carga no inicia otro modelo. La corrección de la clave RUN_COMMAND_PENDING_INTENT permite recibir el resultado de Termux. El flujo APK sigue pendiente de validar físicamente. GitHub Actions queda exclusivamente manual en esta rama; no lanzar builds sin autorización del propietario.

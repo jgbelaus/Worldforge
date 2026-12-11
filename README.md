@@ -184,3 +184,6 @@ Precálculo narrativo para el anfitrión móvil con llama.cpp; tres alternativas
 
 ## Alpha 0.13.2 — Lanzador móvil nativo
 Botón IA móvil para arrancar y detener Termux (solo/LAN), verificar disponibilidad del modelo y abrir la interfaz cooperativa en WebView. Requiere configuración inicial de Termux, repositorio en ~/worldforge y permiso explícito RUN_COMMAND. No ejecuta shell desde JS. Conserva modelos, datos y modo PC. El arranque real depende de Android/HyperOS y queda por probar; véase GUIA-IA-MOVIL.md.
+
+## Alpha 0.13.3
+Correcciones del lanzador y del supervisor, resultado Termux, test de cautiverio determinista, dos regresiones adicionales. CI solo manual; pendiente compilar Android y probar en POCO. Consulta ESTADO-WORLDFORGE-0.13.3.md.

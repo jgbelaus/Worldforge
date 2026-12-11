@@ -16,17 +16,23 @@ flock -x 8
 if [ "$action" = stop ]; then
   if flock -n 9; then echo 'No hay un servidor iniciado por la APK.' >&2; exit 3; fi
   : > "$state/stop"
-  # Wait until the managed supervisor and its child have released the lock.
-  flock -u 8
+  # Keep control locked so a concurrent start cannot overtake the stop.
   flock -w 25 9 || { echo "La parada sigue en curso. Consulta Termux." >&2; exit 5; }
   exit 0
 fi
-if ! flock -n 9; then echo 'Ya hay un arranque administrado por la APK.' >&2; exit 4; fi
+if ! flock -n 9; then
+  if [ ! -e "$state/stop" ] && [ "$(cat "$state/mode" 2>/dev/null || true)" = "$mode" ]; then
+    printf '%s\n' 'WF_ALREADY_STARTING'
+    exit 0
+  fi
+  echo 'Ya hay un arranque administrado por la APK en otro modo o deteniéndose.' >&2; exit 4
+fi
 rm -f "$state/stop"
+printf '%s\n' "$mode" > "$state/mode"
 child=''
 cleanup(){
   if [ -n "$child" ]; then kill -TERM "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true; fi
-  rm -f "$state/stop"
+  rm -f "$state/stop" "$state/mode"
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM

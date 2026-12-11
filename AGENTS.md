@@ -7,3 +7,6 @@
 - Ejecutar `node --test tests/*.test.mjs` y pruebas de interfaz pertinentes antes de PR. Distinguir pruebas simuladas de ejecución real en Android. No afirmar que todo el SRD está implementado.
 - No publicar partidas, credenciales, claves, GGUF o datos personales. Usar secretos de CI para firma, nunca subir keystores.
 - Actualizar CHANGELOG y ROADMAP con alcance real. Mantener README y guía móvil. Respetar licencias de material externo y atribución SRD 5.2.1 CC BY 4.0.
+
+## Restricción vigente de CI
+No lanzar ni reintentar GitHub Actions sin autorización expresa del propietario. Trabajar en ramas work/** sin abrir PR contra main mientras el workflow automático anterior siga allí. Ejecutar pruebas locales, y hacer commits con [skip ci] como precaución. No fusionar ni etiquetar si puede activar CI. El nuevo workflow es exclusivamente manual.

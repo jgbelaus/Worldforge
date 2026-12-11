@@ -22,8 +22,8 @@ while :; do sleep 0.1; done
   t.after(async()=>{for(const c of children){c.kill('SIGTERM')}await Promise.allSettled([...children].map(c=>c.done));await rm(root,{recursive:true,force:true})});
   function run(...args){
     const c=spawn('bash',[join(tools,'mobile-app.sh'),...args],{env:{...process.env,HOME:home,WF_PREFETCH:'balanced'},stdio:['ignore','pipe','pipe']});
-    children.add(c);let stderr='';c.stderr.setEncoding('utf8');c.stderr.on('data',s=>stderr+=s);c.stdout.resume();
-    c.done=new Promise((resolve,reject)=>{c.once('error',reject);c.once('close',code=>{children.delete(c);resolve({code,stderr})})});return c;
+    children.add(c);let stderr='',stdout='';c.stderr.setEncoding('utf8');c.stderr.on('data',s=>stderr+=s);c.stdout.setEncoding('utf8');c.stdout.on('data',s=>stdout+=s);
+    c.done=new Promise((resolve,reject)=>{c.once('error',reject);c.once('close',code=>{children.delete(c);resolve({code,stderr,stdout})})});return c;
   }
   async function events(){try{return await readFile(join(home,'events'),'utf8')}catch{return ''}}
   return {run,events};
@@ -47,4 +47,13 @@ test('Termux supervisor: failed launch releases lock and invalid modes rejected'
   assert.equal((await run('start','solo').done).code,7);
   assert.equal((await run('start','lan').done).code,7);
   assert.equal((await run('stop').done).code,3);
+});
+
+test('Termux supervisor: reopening during load does not start a duplicate process', {skip:!linux,timeout:10000}, async t=>{
+  const {run,events}=await fixture(t);
+  const first=run('start','solo');await eventually(async()=> (await events()).includes('started:solo:balanced'));
+  const same=await run('start','solo').done;
+  assert.equal(same.code,0);assert.equal(same.stdout.trim(),'WF_ALREADY_STARTING');
+  assert.equal((await events()).match(/started:/g).length,1);
+  assert.equal((await run('stop').done).code,0);assert.equal((await first.done).code,0);
 });
