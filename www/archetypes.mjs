@@ -1,0 +1,23 @@
+import {classLevel,activeClasses} from './multiclass.mjs';
+// Original Worldforge D20 adaptations, not reproductions of commercial rulebooks.
+// Each specialization grants a listed skill bonus and a bounded combat trait.
+const groups={
+'Bárbaro':[['Corazón salvaje','BG3','supervivencia','guard'],['Magia salvaje','BG3','arcana','arcane'],['Gigante','BG3','atletismo','force'],['Instinto animal','PF2','trato_animales','force'],['Instinto de espíritu','PF2','religion','guard']],
+'Bardo':[['Valor','BG3','interpretacion','guard'],['Espadas','BG3','acrobacias','precision'],['Glamour','BG3','persuasion','support'],['Maestro de obras','PF2','interpretacion','support'],['Enigma','PF2','historia','arcane']],
+'Clérigo':[['Luz','BG3','religion','arcane'],['Engaño','BG3','engano','precision'],['Conocimiento','BG3','historia','support'],['Naturaleza','BG3','naturaleza','guard'],['Tempestad','BG3','arcana','arcane'],['Guerra','BG3','atletismo','force'],['Muerte','BG3','religion','arcane'],['Sacerdote de guerra','PF2','medicina','guard']],
+'Druida':[['Luna','BG3','trato_animales','guard'],['Esporas','BG3','naturaleza','force'],['Estrellas','BG3','arcana','arcane'],['Orden de la tormenta','PF2','naturaleza','arcane'],['Orden de las hojas','PF2','supervivencia','support']],
+'Guerrero':[['Maestro de batalla','BG3','atletismo','precision'],['Caballero arcano','BG3','arcana','guard'],['Arquero arcano','BG3','percepcion','precision'],['Bastión','PF2','atletismo','guard'],['Maestro de armas','PF2','atletismo','force'],['Caballero rúnico','Worldforge','historia','guard']],
+'Monje':[['Sombra','BG3','sigilo','precision'],['Cuatro elementos','BG3','arcana','arcane'],['Maestro borracho','BG3','acrobacias','guard'],['Arquero zen','PF2','percepcion','precision'],['Estilo del tigre','PF2','acrobacias','force']],
+'Paladín':[['Ancestros','BG3','naturaleza','support'],['Venganza','BG3','intimidacion','force'],['Corona','BG3','persuasion','guard'],['Juramento roto','BG3','intimidacion','arcane'],['Liberador','PF2','persuasion','support'],['Redentor','PF2','perspicacia','guard']],
+'Explorador':[['Señor de las bestias','BG3','trato_animales','support'],['Acechador sombrío','BG3','sigilo','precision'],['Guardián del enjambre','BG3','naturaleza','arcane'],['Precisión','PF2','percepcion','precision'],['Hostigador','PF2','supervivencia','force']],
+'Pícaro':[['Embaucador arcano','BG3','arcana','arcane'],['Asesino','BG3','sigilo','precision'],['Espadachín','BG3','acrobacias','force'],['Mente maestra','PF2','investigacion','precision'],['Rufián','PF2','intimidacion','guard'],['Sombra nocturna','Skyrim (inspiración)','sigilo','precision']],
+'Hechicero':[['Magia salvaje','BG3','arcana','arcane'],['Tormenta','BG3','naturaleza','arcane'],['Magia de sombras','BG3','sigilo','guard'],['Linaje feérico','PF2','persuasion','support'],['Linaje elemental','PF2','naturaleza','arcane']],
+'Brujo':[['Gran antiguo','BG3','perspicacia','arcane'],['Archifata','BG3','engano','support'],['Espada maldita','BG3','intimidacion','precision'],['Pacto ancestral','Worldforge','historia','guard']],
+'Mago':[['Abjuración','BG3','arcana','guard'],['Conjuración','BG3','naturaleza','support'],['Adivinación','BG3','perspicacia','precision'],['Encantamiento','BG3','persuasion','support'],['Ilusión','BG3','engano','precision'],['Nigromancia','BG3','religion','arcane'],['Transmutación','BG3','investigacion','arcane'],['Canto de espada','BG3','acrobacias','guard'],['Escuela de batalla','PF2','atletismo','force'],['Mago de batalla','Skyrim (inspiración)','arcana','guard'],['Piromante','Divinity (inspiración)','arcana','arcane']]
+};
+export const traits={guard:'Reduce en 1 el daño recibido por ataque.',force:'Inflige +1 de daño con armas cuerpo a cuerpo.',precision:'Suma +1 a las tiradas de ataque con armas.',arcane:'Suma +1 al daño de conjuros ofensivos.',support:'Suma +2 a la curación por conjuros.'};
+export const archetypes=Object.fromEntries(Object.entries(groups).map(([klass,entries])=>[klass,entries.map(([name,source,skill,trait],i)=>({id:'wf-'+klass.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()+'-'+i,name,source,skill,trait,feature:`+2 a ${skill}. ${traits[trait]}`,implemented:'Adaptación propia inicial; no reproduce la progresión oficial.'}))]));
+export const activeArchetypes=c=>c?activeClasses(c).filter(k=>classLevel(c,k)>=3).flatMap(k=>{const a=archetypes[k]?.find(a=>a.id===(c.subclasses?.[k]??(k===c.klass?c.subclass:null)));return a?[a]:[]}):[];
+export const archetypeOf=c=>activeArchetypes(c)[0];
+export const archetypeTrait=(c,trait)=>activeArchetypes(c).some(a=>a.trait===trait);
+export const archetypeSkill=(c,skill)=>activeArchetypes(c).some(a=>a.skill===skill)?2:0;

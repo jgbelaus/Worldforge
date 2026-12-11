@@ -1,0 +1,4 @@
+// Optional scripted events; coordinates validated by the combat engine.
+export function bossStats(u){u.boss=true;u.phase=1;u.maxHp*=2;u.hp=u.maxHp;u.name+=' (jefe)';}
+export function updateBoss(b,u){if(!u.boss||u.phase!==1||u.hp<=0||u.hp>u.maxHp/2)return false;u.phase=2;u.nemesisBonus=(u.nemesisBonus??0)+2;b.log.push(`${u.name} entra en fase 2: se vuelve más peligroso.`);return true;}
+export function spreadSurfaces(b){const snapshot=b.terrain.map(t=>({...t}));const adjacent=(a,z)=>Math.abs(a.x-z.x)+Math.abs(a.y-z.y)===1;let count=0;for(const t of b.terrain){if(['aceite','árbol'].includes(t.kind)&&snapshot.some(z=>z.kind==='fuego'&&adjacent(t,z))){t.kind='fuego';count++;}else if(t.kind==='agua'&&snapshot.some(z=>z.kind==='electricidad'&&adjacent(t,z))){t.kind='electricidad';count++;}}if(count)b.log.push(`${count} superficies se transforman por propagación elemental.`);return count;}

@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.worldforge.rpg'
+    compileSdk 35
+    defaultConfig { applicationId 'com.worldforge.rpg'; minSdk 26; targetSdk 35; versionCode 19; versionName '0.13.1' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    if (System.getenv('WF_KEYSTORE_PATH')) {
+        signingConfigs {
+            persistent {
+                storeFile file(System.getenv('WF_KEYSTORE_PATH'))
+                storePassword System.getenv('WF_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('WF_KEY_ALIAS')
+                keyPassword System.getenv('WF_KEY_PASSWORD')
+            }
+        }
+        buildTypes { debug { signingConfig signingConfigs.persistent } }
+    }
+    sourceSets { main { assets.srcDirs = ['../../www'] } }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
