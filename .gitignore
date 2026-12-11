@@ -1,0 +1,18 @@
+data/
+android/.gradle/
+android/**/build/
+android/local.properties
+*.apk
+# Never publish local models, saves, credentials, or signing material.
+*.gguf
+*.jks
+*.keystore
+.env
+.env.*
+worldforge-data/
+rooms.json*
+worldforge-backup-*.json
+*.log
+dist/
+__pycache__/
+node_modules/

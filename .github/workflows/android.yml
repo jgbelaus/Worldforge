@@ -1,52 +1,104 @@
-name: Worldforge Android
-
+name: Worldforge CI Android
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [main]
-
+  push:
+    branches: [main, 'develop/**']
+    tags: ['v*']
 permissions:
   contents: read
-
+concurrency:
+  group: worldforge-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-
     steps:
       - uses: actions/checkout@v4
-
-      - run: unzip -o worldforge-alpha-0.13.0.zip -d proyecto
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Pruebas
-        working-directory: proyecto
+      - name: Motor y servidor (regresión)
         run: node --test tests/*.test.mjs
-
+      - name: Verificar sintaxis
+        run: |
+          find www tests -name '*.mjs' -print0 | xargs -0 -n1 node --check
+          node --check server.mjs
+          node --check speculation.mjs
+          for f in tools/*.sh; do bash -n "$f"; done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
+      - name: Configurar firma persistente (opcional, solo ramas propias)
+        if: github.event_name != 'pull_request'
+        env:
+          WF_KEYSTORE: ${{ secrets.WF_KEYSTORE_BASE64 }}
+          WF_KEYSTORE_PASSWORD: ${{ secrets.WF_KEYSTORE_PASSWORD }}
+          WF_KEY_ALIAS: ${{ secrets.WF_KEY_ALIAS }}
+          WF_KEY_PASSWORD: ${{ secrets.WF_KEY_PASSWORD }}
+        run: |
+          if [ -z "$WF_KEYSTORE" ]; then
+            echo '::warning::No hay clave persistente; APK debug de prueba.'
+            exit 0
+          fi
+          test -n "$WF_KEYSTORE_PASSWORD" && test -n "$WF_KEY_ALIAS" && test -n "$WF_KEY_PASSWORD"
+          umask 077
+          printf '%s' "$WF_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/worldforge.jks"
       - name: Compilar APK
-        working-directory: proyecto/android
-        run: gradle assembleDebug --no-daemon --stacktrace
-
-      - name: Publicar APK
-        uses: actions/upload-artifact@v4
+        working-directory: android
+        env:
+          WF_KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.WF_KEYSTORE_PASSWORD || '' }}
+          WF_KEY_ALIAS: ${{ github.event_name != 'pull_request' && secrets.WF_KEY_ALIAS || '' }}
+          WF_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.WF_KEY_PASSWORD || '' }}
+        run: |
+          if [ -f "$RUNNER_TEMP/worldforge.jks" ]; then export WF_KEYSTORE_PATH="$RUNNER_TEMP/worldforge.jks"; fi
+          gradle assembleDebug --no-daemon --stacktrace
+      - name: Empaquetar entregables
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Worldforge.apk
+          git archive --format=zip --output=dist/Worldforge-source.zip HEAD .github .gitignore android www tests tools server.mjs speculation.mjs README.md AGENTS.md ROADMAP.md CHANGELOG.md GUIA-IA-MOVIL.md ESTADO-WORLDFORGE-*.md
+          (cd dist && sha256sum Worldforge.apk Worldforge-source.zip > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
         with:
           name: Worldforge-APK
-          path: proyecto/android/app/build/outputs/apk/debug/app-debug.apk
+          path: dist/Worldforge.apk
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Worldforge-source
+          path: |
+            dist/Worldforge-source.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Worldforge-APK
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: Worldforge-source
+          path: dist
+      - name: Publicar versión alpha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/Worldforge.apk dist/Worldforge-source.zip dist/SHA256SUMS --verify-tag --prerelease --generate-notes
