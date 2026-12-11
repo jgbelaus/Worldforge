@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.13.2 — Lanzador móvil desde APK
+- Menú nativo de inicio solo/LAN, conexión al servidor local, estado y errores de Termux.
+- Supervisor con bloqueo exclusivo, parada administrada, perfil equilibrado por defecto y protección contra doble arranque.
+- Comprobación de versión/motor/modo; no se modifica el modo PC. Requiere una instalación inicial y permiso RUN_COMMAND.
+- Dos pruebas de supervisor con procesos simulados. Validación física en POCO pendiente.
+
 ## 0.13.1 — revisión del anfitrión y migración de fuente
 - Validación de revisión después de recibir el cuerpo HTTP: evita sobrescribir estado nuevo con peticiones lentas.
 - Bloqueo de consultas durante escrituras y de escrituras durante consultas; JSON inválido y operaciones fuera de contexto rechazadas.

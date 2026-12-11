@@ -1,3 +1,38 @@
+# Arranque desde APK 0.13.2 (experimental)
+
+El modelo y llama.cpp permanecen instalados en Termux; la APK no contiene el modelo. El botón nativo **IA móvil** inicia el código desde `~/worldforge` y abre `http://127.0.0.1:8080/coop.html` cuando la API confirma versión, motor y disponibilidad. No depende de una página web para ejecutar comandos.
+
+## Configuración única en el anfitrión
+Detén cualquier sesión manual (Ctrl+C) y guarda una copia de la campaña con el script de backup anterior. No borres `~/worldforge-data`, `~/wf-llama` ni `~/wf-models`.
+
+```sh
+pkg install git util-linux
+# Después de integrar 0.13.2 en main:
+git clone --branch main https://github.com/jgbelaus/Worldforge.git ~/worldforge
+mkdir -p ~/.termux
+touch ~/.termux/termux.properties
+# Conserva las demás preferencias, sustituyendo solo esta propiedad.
+sed -i '/^[[:space:]]*allow-external-apps[[:space:]]*=/d' ~/.termux/termux.properties
+printf '\nallow-external-apps=true\n' >> ~/.termux/termux.properties
+termux-reload-settings
+```
+Si `~/worldforge` ya existe, no lo sobrescribas; comprueba que sea el repositorio correcto y actualiza mediante `git -C ~/worldforge pull --ff-only` con el servidor detenido. Si termux.properties no existe, créalo con `touch ~/.termux/termux.properties` antes de sed. Para repositorio privado, usa tu autenticación Git, nunca incrustes tokens en la APK.
+
+Instala la APK correspondiente. Pulsa IA móvil y concede **Ejecutar comandos en Termux** (también desde Información de aplicación > Permisos adicionales). Autorízalo solo para Worldforge de confianza; este permiso tiene capacidad amplia dentro de Termux. Revócalo y cambia allow-external-apps a false si dejas de usar la integración. Requiere Termux compatible con RUN_COMMAND (oficial moderno, resultado por PendingIntent desde 0.109).
+
+## Uso diario
+- IA móvil > Jugar solo: loopback.
+- IA móvil > Alojar partida para dos: activa el hotspot privado con contraseña; el invitado abre `http://IP_DEL_POCO:8080/coop.html` en Chrome. La IA sigue únicamente en el anfitrión.
+- Abrir servidor ya iniciado: permite entrar si está ejecutándose y coincide la versión.
+- Detener servidor e IA: detiene solo la sesión iniciada por el lanzador. Una sesión manual se detiene en Termux con Ctrl+C.
+- Cerrar la APK no apaga el servidor: el compañero puede continuar conectado. Detén explícitamente cuando termine la partida. El perfil del servidor iniciado por APK es equilibrado.
+- El servidor y la APK deben usar la misma versión. En cambios futuros actualiza el código mediante git pull con el servidor detenido. No se descargan ni ejecutan actualizaciones automáticamente.
+- El almacenamiento de sesión de Chrome y WebView es distinto. Las salas permanecen en el servidor, pero una plaza existente puede requerir su credencial original; para la primera prueba APK crea una sala nueva o continúa la anterior desde Chrome. No borres el almacenamiento de Chrome.
+
+Si el arranque falla, consulta `~/wf-launcher.log` y `~/wf-llama.log`. La APK muestra la respuesta de Termux si el comando falla y espera la salud del servidor hasta seis minutos. HyperOS puede suspender Termux; comprueba las restricciones de batería. No se valida el rendimiento ni la cancelación de llama.cpp en Android físico mediante CI.
+
+La documentación original sigue a continuación como referencia histórica (las rutas 0.12.x y 0.13.0 corresponden a las entregas anteriores).
+
 # Worldforge 0.12.2 — IA local sin PC (experimental)
 
 El modelo no forma parte del ZIP. Esta ruta ejecuta llama.cpp (CPU) y Node.js en Termux, sin servicios de pago, root ni APK nueva. La APK sigue sin motor de inferencia integrado. El navegador usa el mismo cliente Worldforge y el servidor conserva la campaña. No se ha ejecutado en Android físico.
