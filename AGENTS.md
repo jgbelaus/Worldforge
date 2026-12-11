@@ -10,3 +10,6 @@
 
 ## Restricción vigente de CI
 No lanzar ni reintentar GitHub Actions sin autorización expresa del propietario. Trabajar en ramas work/** sin abrir PR contra main mientras el workflow automático anterior siga allí. Ejecutar pruebas locales, y hacer commits con [skip ci] como precaución. No fusionar ni etiquetar si puede activar CI. El nuevo workflow es exclusivamente manual.
+
+## Sesiones largas
+Usar GOALS.md como contrato de trabajo autónomo y ROADMAP.md como alcance. Guardar progreso verificable en WORKLOG.md. No ampliar permisos ni gastar CI para conseguir un objetivo. No mezclar resultados de pruebas simuladas con Android físico.

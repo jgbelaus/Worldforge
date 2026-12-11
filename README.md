@@ -190,3 +190,6 @@ Correcciones del lanzador y del supervisor, resultado Termux, test de cautiverio
 
 ## Alpha 0.13.4
 Recuperación de personaje entre clientes mediante clave privada, autodetección del motor local y validación de opciones privadas. Consulta GUIA-IA-MOVIL.md y ESTADO-WORLDFORGE-0.13.4.md. No ejecutar CI sin autorización.
+
+## Alpha 0.13.5
+Recuperación de base de salas y copias privadas con validación, exclusión de arranque y publicación sin sobrescritura. 139 pruebas locales; CI no ejecutado y APK pendiente. Ver GOALS.md para trabajo de Codex y ESTADO-WORLDFORGE-0.13.5.md.

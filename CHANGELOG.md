@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.13.5 — Recuperación de datos y copias seguras
+- Valida estructura de salas al iniciar, recupera la copia válida más reciente incluso si falta el fichero principal, conserva el fichero dañado y no rota la copia corrupta sobre las buenas durante la recuperación.
+- No crea una base vacía si existen copias dañadas sin una recuperación válida.
+- Backup y restauración validan el JSON y publican ficheros completos sin sobrescribir destinos; bloqueo compartido con el arranque del anfitrión y comando verify.
+- Cinco regresiones nuevas: 139/139 pruebas Node en dos ejecuciones locales consecutivas. No se compila APK ni se ejecuta CI.
+- GOALS.md: contrato para continuar el roadmap en sesiones autónomas de Codex.
+
 ## 0.13.4 — Recuperación de personaje y detección del anfitrión
 - Exportación e importación de clave privada WF1, autenticada antes de sustituir la sesión. Permite transferir un personaje entre Chrome y WebView sin consumir otra plaza.
 - Validación estricta de credenciales almacenadas y aviso si falla su persistencia local.

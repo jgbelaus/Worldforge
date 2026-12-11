@@ -20,7 +20,7 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Verificar sintaxis
         run: |
-          find www tests -name '*.mjs' -print0 | xargs -0 -n1 node --check
+          find www tests tools -name '*.mjs' -print0 | xargs -0 -n1 node --check
           node --check server.mjs
           node --check speculation.mjs
           for f in tools/*.sh; do bash -n "$f"; done
@@ -63,7 +63,7 @@ jobs:
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/Worldforge.apk
-          git archive --format=zip --output=dist/Worldforge-source.zip HEAD .github .gitignore android www tests tools server.mjs speculation.mjs README.md AGENTS.md ROADMAP.md CHANGELOG.md GUIA-IA-MOVIL.md ESTADO-WORLDFORGE-*.md
+          git archive --format=zip --output=dist/Worldforge-source.zip HEAD .github .gitignore android www tests tools server.mjs speculation.mjs README.md AGENTS.md ROADMAP.md GOALS.md CHANGELOG.md GUIA-IA-MOVIL.md ESTADO-WORLDFORGE-*.md
           (cd dist && sha256sum Worldforge.apk Worldforge-source.zip > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
