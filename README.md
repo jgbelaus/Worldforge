@@ -181,3 +181,6 @@ La UI cooperativa permite examinar el estado confirmado mientras genera la escen
 ## Alpha 0.13.0
 
 Precálculo narrativo para el anfitrión móvil con llama.cpp; tres alternativas en perfil Máximo, dos en Equilibrado, sin precálculo en Ahorro. No modifica las reglas del juego ni el flujo de Ollama en PC. La interfaz `coop.html` activa la preparación automáticamente mientras está visible. Consulta `ESTADO-WORLDFORGE-0.13.0.md` para arquitectura, pruebas, limitaciones y `GUIA-IA-MOVIL.md` para actualización y diagnóstico.
+
+## Alpha 0.13.2 — Lanzador móvil nativo
+Botón IA móvil para arrancar y detener Termux (solo/LAN), verificar disponibilidad del modelo y abrir la interfaz cooperativa en WebView. Requiere configuración inicial de Termux, repositorio en ~/worldforge y permiso explícito RUN_COMMAND. No ejecuta shell desde JS. Conserva modelos, datos y modo PC. El arranque real depende de Android/HyperOS y queda por probar; véase GUIA-IA-MOVIL.md.

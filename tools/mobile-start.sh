@@ -15,7 +15,7 @@ if curl -fsS --max-time 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; then
 llm=$!
 echo "Cargando IA. Registro: $HOME/wf-llama.log"
 nodepid=''
-cleanup(){ if [ -n "$nodepid" ]; then kill "$nodepid" 2>/dev/null || true; fi; kill "$llm" 2>/dev/null || true; if command -v termux-wake-unlock >/dev/null; then termux-wake-unlock || true; fi; }
+cleanup(){ if [ -n "$nodepid" ]; then kill "$nodepid" 2>/dev/null || true; fi; kill "$llm" 2>/dev/null || true; if [ -n "$nodepid" ]; then wait "$nodepid" 2>/dev/null || true; fi; wait "$llm" 2>/dev/null || true; if command -v termux-wake-unlock >/dev/null; then termux-wake-unlock || true; fi; }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 if command -v termux-wake-lock >/dev/null; then termux-wake-lock || true; fi
