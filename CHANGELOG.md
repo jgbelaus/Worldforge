@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.13.4 — Recuperación de personaje y detección del anfitrión
+- Exportación e importación de clave privada WF1, autenticada antes de sustituir la sesión. Permite transferir un personaje entre Chrome y WebView sin consumir otra plaza.
+- Validación estricta de credenciales almacenadas y aviso si falla su persistencia local.
+- Detección del modelo de IA local en el vestíbulo; el servidor fija el modelo configurado en el anfitrión.
+- Límite de espera de las consultas GET y validación de índice de opción en escenas privadas.
+- 134 pruebas Node, dos regresiones ampliadas y tres recorridos de navegador (transporte simulado/controlado). Sin compilar APK, sin ejecutar GitHub Actions.
+
 ## 0.13.3 — Estabilidad del lanzador, pruebas reproducibles y CI manual
 - Corrige el extra de resultado RUN_COMMAND_PENDING_INTENT y usa identificador de callback por ejecución.
 - Reconexión a una carga en curso del mismo modo, parada serializada y bloqueo común de inicio manual/APK.

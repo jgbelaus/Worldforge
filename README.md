@@ -187,3 +187,6 @@ Botón IA móvil para arrancar y detener Termux (solo/LAN), verificar disponibil
 
 ## Alpha 0.13.3
 Correcciones del lanzador y del supervisor, resultado Termux, test de cautiverio determinista, dos regresiones adicionales. CI solo manual; pendiente compilar Android y probar en POCO. Consulta ESTADO-WORLDFORGE-0.13.3.md.
+
+## Alpha 0.13.4
+Recuperación de personaje entre clientes mediante clave privada, autodetección del motor local y validación de opciones privadas. Consulta GUIA-IA-MOVIL.md y ESTADO-WORLDFORGE-0.13.4.md. No ejecutar CI sin autorización.

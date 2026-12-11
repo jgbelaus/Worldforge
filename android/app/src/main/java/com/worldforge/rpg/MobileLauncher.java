@@ -32,7 +32,7 @@ public final class MobileLauncher {
     static final String PERMISSION="com.termux.permission.RUN_COMMAND";
     static final int REQUEST=712;
     static final String PREFS="wf_mobile_launcher";
-    static final String EXPECTED="0.13.3";
+    static final String EXPECTED="0.13.4";
     private final Activity activity;
     private final Button button;
     private final Runnable open, demo;
@@ -56,7 +56,7 @@ public final class MobileLauncher {
         }).setNegativeButton("Cerrar",null).show();
     }
     private void setup(){
-        new AlertDialog.Builder(activity).setTitle("Configuración de Termux (una vez)").setMessage("Instala Termux oficial y prepara el código 0.13.3 en ~/worldforge según GUIA-IA-MOVIL.md. Conserva los modelos existentes. En ~/.termux/termux.properties habilita allow-external-apps=true; ejecuta termux-reload-settings. Concede a Worldforge el permiso Ejecutar comandos en Termux. Otorga ese permiso únicamente a aplicaciones de confianza.").setPositiveButton("Permisos",(d,w)->activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+activity.getPackageName())))).setNegativeButton("Cerrar",null).show();
+        new AlertDialog.Builder(activity).setTitle("Configuración de Termux (una vez)").setMessage("Instala Termux oficial y prepara el código 0.13.4 en ~/worldforge según GUIA-IA-MOVIL.md. Conserva los modelos existentes. En ~/.termux/termux.properties habilita allow-external-apps=true; ejecuta termux-reload-settings. Concede a Worldforge el permiso Ejecutar comandos en Termux. Otorga ese permiso únicamente a aplicaciones de confianza.").setPositiveButton("Permisos",(d,w)->activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+activity.getPackageName())))).setNegativeButton("Cerrar",null).show();
     }
     private boolean installed(){try{activity.getPackageManager().getPackageInfo("com.termux",0);return true;}catch(PackageManager.NameNotFoundException e){return false;}}
     private boolean authorized(String action){
@@ -88,7 +88,7 @@ public final class MobileLauncher {
     }
     private void attach(){
         int id=++generation;waiting=true;activeToken=null;label("IA móvil · comprobando");
-        probe(id,h->{if(valid(h)&&ready(h)){cancelWait();open.run();}else error("No hay un servidor 0.13.3 con IA disponible todavía. Si está cargando, vuelve a consultar o inicia desde el menú.");});
+        probe(id,h->{if(valid(h)&&ready(h)){cancelWait();open.run();}else error("No hay un servidor 0.13.4 con IA disponible todavía. Si está cargando, vuelve a consultar o inicia desde el menú.");});
     }
     private static boolean valid(JSONObject h){return h!=null&&h.optBoolean("ok")&&EXPECTED.equals(h.optString("version"))&&"openai-local".equals(h.optString("backend"))&&"worldforge-local".equals(h.optString("model"));}
     private static boolean ready(JSONObject h){return h.optBoolean("ollama")||h.optBoolean("busy");}

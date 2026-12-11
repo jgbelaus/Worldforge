@@ -1,6 +1,6 @@
 # Roadmap — Worldforge
 
-Alcance vigente de 0.13.3, sin nuevas mecánicas. Esta lista es acumulativa: los sistemas parciales no se consideran terminados por tener una interfaz.
+Alcance vigente de 0.13.4, sin nuevas mecánicas. Esta lista es acumulativa: los sistemas parciales no se consideran terminados por tener una interfaz.
 
 | Área | Funcional en el alcance actual | Pendiente o parcial |
 |---|---|---|
@@ -14,7 +14,7 @@ Alcance vigente de 0.13.3, sin nuevas mecánicas. Esta lista es acumulativa: los
 | Tecnología | Descubrimientos aleatorios ocultos, árbol táctil, investigación, inventores, difusión, espionaje y pérdida iniciales | Centros de investigación, invenciones originales, difusión y magia avanzada |
 | NPC | Afinidad, favores, romance inicial, némesis, seguidores, rangos, mercenarios, ayuda autónoma | Agendas profundas, ayuda espontánea más rica, reputación regional, testigos, arrestos y delitos, envejecimiento, objetivos autónomos complejos |
 | Legado | Sucesores, adopción, testamento, propiedades, genealogía inicial | Descendientes biológicos, genealogía profunda, sustitución tras muerte, gestión de organizaciones |
-| Cooperativo | Anfitrión Termux, lanzador nativo APK, dos clientes, escenas privadas, conciliación inicial, backups | Cronología concurrente y conflictos globales, recuperación de credenciales, jugar sin compañero, migración integral, motor nativo APK sin Termux |
+| Cooperativo | Anfitrión Termux, lanzador nativo APK, dos clientes, escenas privadas, conciliación inicial, backups | Cronología concurrente y conflictos globales, recuperación si se perdió toda copia de la credencial, jugar sin compañero, migración integral, motor nativo APK sin Termux |
 | Inmersión | UI, animaciones, historial, códice, diario, temas, música inicial | Fondos y retratos personalizados, sonidos específicos, música dinámica, dados personalizables |
 | IA móvil | Qwen vía llama.cpp, precálculo, streaming, caché, perfiles, diagnóstico | Validar 0.13.x en POCO, calidad narrativa, rendimiento y cancelación reales, memoria avanzada, gestor y benchmark de modelos, inferencia nativa, cambio de motor, imágenes |
 | Estabilidad | Regresión automatizada, guardado, backups, protección contra repeticiones y carreras | APK real, firma estable configurada, migración de partidas físicas, campañas largas, batería y temperatura reales |
