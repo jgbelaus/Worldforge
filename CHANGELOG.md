@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.13.5 — Hotfix de servidor H1
+- Incidencia física al crear sala con IA: Tirada inválida. El esquema anterior admitía skill/dc null incluso para check; se desconoce la salida exacta del modelo del teléfono.
+- Esquema móvil distingue check y automatic/impossible; normaliza tildes, alias inequívocos y dificultad numérica textual; modo ausente normal. Reintento informa del campo inválido, sin inventar habilidad/dificultad ni resolver dados.
+- Cuatro nuevas pruebas de regresión con respuestas simuladas, 132/132 pruebas en el ZIP local 0.13.1 con los tres módulos base comprobados por SHA. No equivale a ejecutar la suite completa de 0.13.5. Pendiente prueba con llama.cpp real.
+- Conserva versión de protocolo 0.13.5 para reutilizar la APK instalada. Solo actualizar servidor, detener/reiniciar. No ejecutar CI.
+
 ## 0.13.5 — Recuperación de datos y copias seguras
 - Valida estructura de salas al iniciar, recupera la copia válida más reciente incluso si falta el fichero principal, conserva el fichero dañado y no rota la copia corrupta sobre las buenas durante la recuperación.
 - No crea una base vacía si existen copias dañadas sin una recuperación válida.
