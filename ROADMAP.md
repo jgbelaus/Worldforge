@@ -30,6 +30,12 @@ Base funcional: Alpha 0.13.5 (commit 757d8b615047fa23ab34eb161268346bc35dc784). 
 | IA móvil | Qwen vía llama.cpp, precálculo, streaming, caché, perfiles, diagnóstico |
 | Estabilidad | Regresión automatizada, guardado, recuperación de backups, protección contra repeticiones y carreras |
 
+## Prioridad operativa vigente — 12/12/2026
+
+El propietario decide realizar las próximas partidas con el servidor del ordenador y Ollama porque la inferencia en POCO resulta demasiado lenta. No se ha medido un nuevo tiempo exacto. Se conserva el modo Termux y H1, pero OPS-01, OPS-02, OPS-03 e IA-05 pasan a espera de pruebas/decisión móvil; no bloquearán el desarrollo de las mecánicas. El resto de A conserva su prioridad, especialmente OPS-04, COO-01/02/04, IA-04 y NUE-02/03/04/06/09. Continuar C por lotes. Las 82 entradas conservan sus IDs; esta nota prevalece sobre el orden de ejecución original de las colas. No se amplía la arquitectura de IA del PC: se verifica el backend Ollama existente y se corrigen regresiones compartidas.
+
+La prueba PC puede aportar evidencia parcial a CAM-01/02 y EST-03/04, pero no valida IA-01/02/03, EST-05 ni dependencias de D específicas de móvil. La variante Termux de Google Play instalada no muestra el permiso RUN_COMMAND; arranque manual funcional hasta el error de tirada y posterior latencia reportada. No exigir migración de Termux ni nueva APK para las pruebas PC.
+
 ## A — Actualizaciones necesarias para la próxima vuelta
 
 Además de las entradas A, hay cuatro pasos operativos de preparación (no cuentan como nuevas mecánicas ni dentro de las 82 entradas):
